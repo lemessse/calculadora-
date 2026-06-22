@@ -1,0 +1,100 @@
+/* Zera margens padrão e define o tamanho da tela */
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #000000; /* Evita flashes brancos no carregamento */
+}
+
+/* Centralização Absoluta */
+body {
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background-color: #000000; /* Fundo preto profundo */
+    display: flex;             /* Ativa o Flexbox */
+    justify-content: center;   /* Centraliza horizontalmente */
+    align-items: center;       /* Centraliza verticalmente */
+    user-select: none;         /* Impede que o usuário selecione o texto dos botões ao clicar rápido */
+}
+
+/* Corpo da Calculadora */
+.calculadora {
+    background-color: #000000; /* Mantido em preto para realçar as pílulas, ou mude para #1c1c1e se quiser bordas visíveis */
+    padding: 20px;
+    border-radius: 40px;       /* Bordas arredondadas padrão Apple */
+    width: 320px;
+    box-sizing: border-box;
+}
+
+/* Visor Digital */
+#visor {
+    width: 100%;
+    height: 100px;
+    background-color: transparent; /* Visor integrado ao fundo */
+    color: #ffffff;
+    font-size: 4.5rem;
+    font-weight: 300;
+    text-align: right;
+    padding: 0 10px;
+    box-sizing: border-box;
+    border: none;
+    outline: none;
+    margin-bottom: 15px;
+    letter-spacing: -1px;
+}
+
+/* Grid de Botões */
+.botoes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px; /* Espaçamento elegante entre botões */
+}
+
+/* Estilo Base dos Botões */
+button {
+    height: 68px;
+    width: 100%; /* Ocupa a largura total da coluna da grid */
+    border-radius: 50%; /* Faz os botões normais ficarem perfeitamente redondos */
+    font-size: 1.8rem;
+    font-weight: 400;
+    cursor: pointer;
+    border: none;
+    color: #ffffff;
+    background-color: #333333; /* Cor padrão dos números */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    transition: background-color 0.2s ease, filter 0.1s ease;
+}
+
+/* Efeito nativo ao clicar (Escurece sem estourar o brilho) */
+button:active {
+    filter: brightness(0.75);
+}
+
+/* Operações (+, -, *, /) */
+button.operador {
+    background-color: #ff9f0a; /* Laranja iOS */
+}
+
+/* Estado ativo para operador selecionado */
+button.operador.ativo {
+    background-color: #ffffff;
+    color: #ff9f0a;
+}
+
+/* Botão de Limpar (C) e comandos superiores */
+button.limpar, button.comando {
+    background-color: #a5a5a5;
+    color: #000000;
+    font-size: 1.6rem;
+}
+
+/* Ajuste perfeito para botões duplos (Formato Pílula) */
+button.duplo {
+    grid-column: span 2;
+    border-radius: 35px; /* Transforma o círculo em formato oval alongado */
+    justify-content: flex-start; /* Alinha o texto à esquerda igual ao iOS */
+    padding-left: 26px; /* Dá o espaçamento correto para o texto não colar na borda */
+    box-sizing: border-box;
+}

@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Científica Garantida</title>
+    <style>
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background: #111417;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: Arial, sans-serif;
+            user-select: none;
+        }
+
+        .calculadora {
+            background: #22262c;
+            width: 340px;
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+        }
+
+        .painel-visor {
+            background-color: #0d0f12;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        #historico {
+            color: #5f6671;
+            font-size: 0.85rem;
+            text-align: right;
+            height: 18px;
+            overflow: hidden;
+            margin-bottom: 4px;
+        }
+
+        /* Mudado para div para garantir que o clique do botão funcione em qualquer navegador */
+        #visor {
+            color: #2ed573;
+            font-size: 2.4rem;
+            text-align: right;
+            font-family: monospace;
+            font-weight: bold;
+            word-wrap: break-word;
+            white-space: nowrap;
+            overflow: hidden;
+        }
+
+        .botoes {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        button {
+            height: 50px;
+            border-radius: 6px;
+            border: none;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.05s, filter 0.1s;
+        }
+
+        button:active {
+            transform: scale(0.95);
+            filter: brightness(0.8);
+        }
+
+        .cientifico {
+            background: #343a40;
+            color: #54a0ff;
+        }
+
+        .numero {
+            background: #f1f2f6;
+            color: #2f3542;
+            font-size: 1.2rem;
+        }
+
+        .operador {
+            background: #747d8c;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .controle {
+            background: #ff4757;
+            color: white;
+        }
+
+        .igual {
+            background: #ff9f43;
+            color: white;
+            grid-column: span 2;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="calculadora">
+        <div class="painel-visor">
+            <div id="historico"></div>
+            <!-- Agora é uma div de texto direto para destravar os cliques -->
+            <div id="visor">0</div>
+        </div>
+        
+        <div class="botoes">
+            <button class="cientifico" onclick="funcaoCientifica('sin')">sin</button>
+            <button class="cientifico" onclick="funcaoCientifica('cos')">cos</button>
+            <button class="cientifico" onclick="funcaoCientifica('tan')">tan</button>
+            <button class="cientifico" onclick="funcaoCientifica('sqrt')">√</button>
+            <button class="cientifico" onclick="funcaoCientifica('pow')">x²</button>
+
+            <button class="cientifico" onclick="funcaoCientifica('pi')">π</button>
+            <button class="cientifico" onclick="funcaoCientifica('e')">e</button>
+            <button class="cientifico" onclick="funcaoCientifica('log')">log</button>
+            <button class="cientifico" onclick="funcaoCientifica('fact')">x!</button>
+            <button class="controle" onclick="deletarDigito()">DEL</button>
+
+            <button class="numero" onclick="addDigito('7')">7</button>
+            <button class="numero" onclick="addDigito('8')">8</button>
+            <button class="numero" onclick="addDigito('9')">9</button>
+            <button class="operador" onclick="addOperador('/')">÷</button>
+            <button class="controle" onclick="limparTudo()">AC</button>
+
+            <button class="numero" onclick="addDigito('4')">4</button>
+            <button class="numero" onclick="addDigito('5')">5</button>
+            <button class="numero" onclick="addDigito('6')">6</button>
+            <button class="operador" onclick="addOperador('*')">×</button>
+            <button class="cientifico" onclick="funcaoCientifica('pct')">%</button>
+
+            <button class="numero" onclick="addDigito('1')">1</button>
+            <button class="numero" onclick="addDigito('2')">2</button>
+            <button class="numero" onclick="addDigito('3')">3</button>
+            <button class="operador" onclick="addOperador('-')">−</button>
+            <button class="operador" onclick="inverterSinal()">+/-</button>
+
+            <button class="numero" onclick="addDigito('0')">0</button>
+            <button class="numero" onclick="addPonto()">,</button>
+            <button class="operador" onclick="addOperador('+')">+</button>
+            <button class="igual" onclick="executarCalculo()">=</button>
+        </div>
+    </div>
+
+    <script>
+        const visor = document.getElementById('visor');
+        const historico = document.getElementById('historico');
+
+        let memoriaExpressao = ''; 
+        let limparNoProximoDigito = false;
+
+        // Modificado para usar textContent direto na div destravada
+        function addDigito(num) {
+            if (visor.textContent === '0' || visor.textContent === 'Erro' || limparNoProximoDigito) {
+                visor.textContent = num;
+                limparNoProximoDigito = false;
+            } else {
+                if (visor.textContent.length < 14) {
+                    visor.textContent += num;
+                }
+            }
+        }
+
+        function addPonto() {
+            if (limparNoProximoDigito) {
+                visor.textContent = '0,';
+                limparNoProximoDigito = false;
+                return;
+            }
+            if (!visor.textContent.includes(',')) {
+                visor.textContent += ',';
+            }
+        }
+
+        function addOperador(op) {
+            if (visor.textContent === 'Erro') return;
+            
+            let valorAtual = visor.textContent.replace(',', '.');
+            memoriaExpressao += valorAtual + ' ' + op + ' ';
+            
+            let simboloVisual = op === '*' ? '×' : op === '/' ? '÷' : op;
+            historico.textContent = memoriaExpressao.replace(/\*/g, '×').replace(/\//g, '÷').replace(/\./g, ',');
+            
+            limparNoProximoDigito = true;
+        }
+
+        function funcaoCientifica(tipo) {
+            let valor = parseFloat(visor.textContent.replace(',', '.'));
+            if (isNaN(valor) && tipo !== 'pi' && tipo !== 'e') return;
+
+            let res = 0;
+            switch(tipo) {
+                case 'sin': res = Math.sin(valor * Math.PI / 180); break;
+                case 'cos': res = Math.cos(valor * Math.PI / 180); break;
+                case 'tan': res = Math.tan(valor * Math.PI / 180); break;
+                case 'sqrt': res = valor < 0 ? 'Erro' : Math.sqrt(valor); break;
+                case 'pow': res = Math.pow(valor, 2); break;
+                case 'log': res = valor <= 0 ? 'Erro' : Math.log10(valor); break;
+                case 'pi': res = Math.PI; break;
+                case 'e': res = Math.E; break;
+                case 'pct': res = valor / 100; break;
+                case 'fact':
+                    if (valor < 0 || !Number.isInteger(valor)) { res = 'Erro'; }
+                    else {
+                        res = 1;
+                        for (let i = 2; i <= valor; i++) res *= i;
+                    }
+                    break;
+            }
+
+            if (res !== 'Erro') {
+                res = Number(res.toFixed(6));
+            }
+            
+            visor.textContent = res.toString().replace('.', ',');
+            limparNoProximoDigito = true;
+        }
+
+        function executarCalculo() {
+            if (memoriaExpressao === '') return;
+            
+            memoriaExpressao += visor.textContent.replace(',', '.');
+            
+            try {
+                // Nova lógica direta de processamento matemático limpo
+                let resultadoFinal = new Function('"use strict"; return (' + memoriaExpressao + ')')();
+                
+                if (!isFinite(resultadoFinal)) {
+                    visor.textContent = 'Erro';
+                } else {
+                    resultadoFinal = Number(resultadoFinal.toFixed(6));
+                    visor.textContent = resultadoFinal.toString().replace('.', ',');
+                }
+            } catch (e) {
+                visor.textContent = 'Erro';
+            }
+            
+            historico.textContent = '';
+            memoriaExpressao = '';
+            limparNoProximoDigito = true;
+        }
+
+        function inverterSinal() {
+            if (visor.textContent !== '0' && visor.textContent !== 'Erro') {
+                if (visor.textContent.startsWith('-')) {
+                    visor.textContent = visor.textContent.substring(1);
+                } else {
+                    visor.textContent = '-' + visor.textContent;
+                }
+            }
+        }
+
+        function deletarDigito() {
+            if (limparNoProximoDigito || visor.textContent === 'Erro') return;
+            visor.textContent = visor.textContent.slice(0, -1);
+            if (visor.textContent === '' || visor.textContent === '-') {
+                visor.textContent = '0';
+            }
+        }
+
+        function limparTudo() {
+            visor.textContent = '0';
+            historico.textContent = '';
+            memoriaExpressao = '';
+            limparNoProximoDigito = false;
+        }
+    </script>
+</body>
+</html>
